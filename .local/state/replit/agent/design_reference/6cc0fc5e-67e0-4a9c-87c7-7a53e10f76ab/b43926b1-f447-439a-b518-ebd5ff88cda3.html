@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Forgery Detection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["var(--font-sans)"],
+                }
+            },
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222.2 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222.2 84% 4.9%);
+            --primary: hsl(221.2 83.2% 53.3%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(210 40% 96%);
+            --secondary-foreground: hsl(222.2 84% 4.9%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215.4 16.3% 46.9%);
+            --accent: hsl(210 40% 96%);
+            --accent-foreground: hsl(222.2 84% 4.9%);
+            --destructive: hsl(0 84.2% 60.2%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214.3 31.8% 91.4%);
+            --input: hsl(214.3 31.8% 91.4%);
+            --ring: hsl(221.2 83.2% 53.3%);
+            --radius: 8px;
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, hsl(221.2 83.2% 53.3%) 0%, hsl(262.1 83.3% 57.8%) 100%);
+        }
+
+        .upload-zone {
+            transition: all 0.3s ease;
+        }
+
+        .upload-zone:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .sample-card:hover {
+            transform: scale(1.05);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-background font-sans">
+    <!-- @COMPONENT: Navigation [Top navigation with gradient background] -->
+    <header class="gradient-bg shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="text-center">
+                <h1 class="text-3xl font-bold text-white mb-2">Image Forgery Detection</h1>
+                <p class="text-blue-100 text-lg">Advanced AI-powered authenticity verification</p>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Navigation -->
+
+    <main class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- @COMPONENT: UploadArea [Main upload interface for two images] -->
+        <div class="bg-card rounded-xl shadow-lg p-6 mb-8 fade-in">
+            <h2 class="text-2xl font-bold text-foreground mb-6 text-center">Upload Images for Analysis</h2>
+            
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <!-- Image A Upload Zone -->
+                <div class="upload-zone">
+                    <div class="border-2 border-dashed border-border rounded-lg p-8 text-center bg-muted/50 hover:bg-muted/70 transition-colors cursor-pointer">
+                        <div class="space-y-4">
+                            <div class="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
+                                <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-lg font-semibold text-foreground">Image A</p>
+                                <p class="text-muted-foreground">Drag & drop or click to upload</p>
+                                <p class="text-sm text-muted-foreground">PNG, JPG up to 10MB</p>
+                            </div>
+                        </div>
+                        <input type="file" class="hidden" accept="image/*" data-mock="true" data-implementation="Handle file upload for image A">
+                    </div>
+                    
+                    <!-- Image A Preview (hidden by default, shown when image is selected) -->
+                    <div class="mt-4 hidden" data-mock="true" data-implementation="Show when image A is selected">
+                        <div class="relative bg-card border border-border rounded-lg p-4">
+                            <!-- Sample preview of uploaded image A -->
+                            <img src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" alt="Uploaded image A preview" class="w-full h-48 object-cover rounded-md">
+                            <div class="absolute top-2 right-2 flex space-x-2">
+                                <button class="bg-red-500 hover:bg-red-600 text-white p-1 rounded-full transition-colors" aria-label="Remove image A">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="text-sm text-muted-foreground mt-2">sample-image-1.jpg</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image B Upload Zone -->
+                <div class="upload-zone">
+                    <div class="border-2 border-dashed border-border rounded-lg p-8 text-center bg-muted/50 hover:bg-muted/70 transition-colors cursor-pointer">
+                        <div class="space-y-4">
+                            <div class="w-16 h-16 mx-auto bg-primary/10 rounded-full flex items-center justify-center">
+                                <svg class="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-lg font-semibold text-foreground">Image B</p>
+                                <p class="text-muted-foreground">Drag & drop or click to upload</p>
+                                <p class="text-sm text-muted-foreground">PNG, JPG up to 10MB</p>
+                            </div>
+                        </div>
+                        <input type="file" class="hidden" accept="image/*" data-mock="true" data-implementation="Handle file upload for image B">
+                    </div>
+                    
+                    <!-- Image B Preview (hidden by default, shown when image is selected) -->
+                    <div class="mt-4 hidden" data-mock="true" data-implementation="Show when image B is selected">
+                        <div class="relative bg-card border border-border rounded-lg p-4">
+                            <!-- Sample preview of uploaded image B -->
+                            <img src="https://pixabay.com/get/g4946647e1d224c50da33850915ade550980f443fd5cec873d279583179b2edb272422b326a9305822c9448c3d491d0261c862698dcc8af0e1c8bf1bd3292705b_1280.jpg" alt="Uploaded image B preview" class="w-full h-48 object-cover rounded-md">
+                            <div class="absolute top-2 right-2 flex space-x-2">
+                                <button class="bg-red-500 hover:bg-red-600 text-white p-1 rounded-full transition-colors" aria-label="Remove image B">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <p class="text-sm text-muted-foreground mt-2">sample-image-2.jpg</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detection Button -->
+            <div class="text-center">
+                <button 
+                    class="bg-primary hover:bg-primary/90 text-primary-foreground px-8 py-4 rounded-lg font-semibold text-lg transition-all duration-200 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center mx-auto min-w-[200px]"
+                    data-event="click:handleDetectForgery"
+                    data-implementation="Should validate form and send POST request to /detect-forgery"
+                    aria-label="Start forgery detection analysis"
+                >
+                    <!-- Loading state (hidden by default) -->
+                    <svg class="spinner w-5 h-5 mr-2 hidden" data-mock="true" data-implementation="Show during API call" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="m4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span data-bind="buttonText">Detect Forgery</span>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: UploadArea -->
+
+        <!-- @COMPONENT: ResultCard [Detection results display] -->
+        <div class="bg-card rounded-xl shadow-lg p-6 mb-8 fade-in" data-mock="true" data-implementation="Show after detection completes">
+            <h3 class="text-2xl font-bold text-foreground mb-6">Detection Results</h3>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Status Summary -->
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                            Original
+                        </span>
+                    </div>
+                    
+                    <div class="space-y-3">
+                        <div class="bg-muted rounded-lg p-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-medium text-muted-foreground">Histogram Similarity</span>
+                                <span class="text-lg font-bold text-foreground" data-bind="histogramSimilarity">94.3%</span>
+                            </div>
+                            <div class="w-full bg-border rounded-full h-2 mt-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 94.3%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-muted rounded-lg p-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm font-medium text-muted-foreground">Hash Comparison</span>
+                                <span class="text-lg font-bold text-foreground" data-bind="hashComparison">97.8%</span>
+                            </div>
+                            <div class="w-full bg-border rounded-full h-2 mt-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 97.8%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Visualization -->
+                <div class="space-y-4">
+                    <h4 class="text-lg font-semibold text-foreground">Analysis Heatmap</h4>
+                    <!-- Placeholder for heatmap visualization if provided by API -->
+                    <div class="bg-muted rounded-lg p-4 text-center">
+                        <div class="w-full h-48 bg-gradient-to-br from-green-100 to-green-200 rounded-lg flex items-center justify-center">
+                            <span class="text-muted-foreground">Heatmap visualization will appear here</span>
+                        </div>
+                    </div>
+                    
+                    <div class="text-sm text-muted-foreground">
+                        <p>✓ No suspicious artifacts detected</p>
+                        <p>✓ Consistent metadata across regions</p>
+                        <p>✓ Natural compression patterns</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: ResultCard -->
+
+        <!-- @COMPONENT: SamplesGrid [Sample images gallery] -->
+        <div class="bg-card rounded-xl shadow-lg p-6 fade-in">
+            <h3 class="text-2xl font-bold text-foreground mb-6">Sample Test Images</h3>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <!-- @MAP: sampleImages.map(image => ( -->
+                
+                <!-- Sample image 1: Original photo -->
+                <div class="sample-card bg-muted rounded-lg overflow-hidden cursor-pointer transition-transform duration-200 hover:shadow-lg" data-implementation="Click to use as test image">
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" alt="Sample original landscape photo" class="w-full h-32 object-cover">
+                    <div class="p-3">
+                        <p class="text-sm font-medium text-foreground">Original Photo</p>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 mt-1">
+                            Authentic
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Sample image 2: Doctored image -->
+                <div class="sample-card bg-muted rounded-lg overflow-hidden cursor-pointer transition-transform duration-200 hover:shadow-lg" data-implementation="Click to use as test image">
+                    <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" alt="Sample manipulated forest image" class="w-full h-32 object-cover">
+                    <div class="p-3">
+                        <p class="text-sm font-medium text-foreground">Edited Forest</p>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 mt-1">
+                            Forgery
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Sample image 3: Portrait -->
+                <div class="sample-card bg-muted rounded-lg overflow-hidden cursor-pointer transition-transform duration-200 hover:shadow-lg" data-implementation="Click to use as test image">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" alt="Sample authentic portrait photo" class="w-full h-32 object-cover">
+                    <div class="p-3">
+                        <p class="text-sm font-medium text-foreground">Portrait</p>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 mt-1">
+                            Authentic
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Sample image 4: Manipulated cityscape -->
+                <div class="sample-card bg-muted rounded-lg overflow-hidden cursor-pointer transition-transform duration-200 hover:shadow-lg" data-implementation="Click to use as test image">
+                    <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" alt="Sample cityscape with potential edits" class="w-full h-32 object-cover">
+                    <div class="p-3">
+                        <p class="text-sm font-medium text-foreground">City View</p>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 mt-1">
+                            Suspicious
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Sample image 5: Nature scene -->
+                <div class="sample-card bg-muted rounded-lg overflow-hidden cursor-pointer transition-transform duration-200 hover:shadow-lg" data-implementation="Click to use as test image">
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" alt="Sample nature photograph" class="w-full h-32 object-cover">
+                    <div class="p-3">
+                        <p class="text-sm font-medium text-foreground">Mountain Lake</p>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 mt-1">
+                            Authentic
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Sample image 6: Heavily edited -->
+                <div class="sample-card bg-muted rounded-lg overflow-hidden cursor-pointer transition-transform duration-200 hover:shadow-lg" data-implementation="Click to use as test image">
+                    <img src="https://images.unsplash.com/photo-1519904981063-b0cf448d479e?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&h=200" alt="Sample heavily processed image" class="w-full h-32 object-cover">
+                    <div class="p-3">
+                        <p class="text-sm font-medium text-foreground">Composite</p>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800 mt-1">
+                            Forgery
+                        </span>
+                    </div>
+                </div>
+
+                <!-- @END_MAP )) -->
+            </div>
+            
+            <div class="mt-6 text-center">
+                <p class="text-muted-foreground text-sm">Click any sample image to use it as a test case</p>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: SamplesGrid -->
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-muted mt-16 py-8">
+        <div class="container mx-auto px-4 text-center">
+            <p class="text-muted-foreground">© 2024 Image Forgery Detection System. Advanced AI-powered verification technology.</p>
+        </div>
+    </footer>
+
+    <script>
+        // TODO: Implement React component logic, file upload handling, API integration, and state management
+        (function() {
+            // Mock interaction handlers for demonstration
+            const uploadZones = document.querySelectorAll('.upload-zone');
+            const detectButton = document.querySelector('button');
+            
+            // Basic hover effects and visual feedback
+            uploadZones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('border-primary');
+                });
+                
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('border-primary');
+                });
+            });
+
+            // Mock detection process
+            detectButton?.addEventListener('click', () => {
+                // This would be replaced with actual React state management and API calls
+                console.log('Starting forgery detection...');
+            });
+        })();
+    </script>
+</body>
+</html>
