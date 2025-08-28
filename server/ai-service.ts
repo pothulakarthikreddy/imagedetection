@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { generateLocalExplanation, generateInteractiveAnswer } from './local-ai-service';
 
 /*
 The newest Anthropic model is "claude-sonnet-4-20250514", not "claude-3-7-sonnet-20250219", "claude-3-5-sonnet-20241022" nor "claude-3-sonnet-20240229". 
@@ -25,6 +26,7 @@ export async function generateForgeryExplanation(
   analysisResult: AnalysisResult,
   userQuestion?: string
 ): Promise<string> {
+  // Try external AI service first, fallback to local service
   try {
     const systemPrompt = `You are an expert digital forensics analyst specializing in image authenticity verification. Your role is to explain image forgery detection results in clear, accessible language while maintaining scientific accuracy.
 
@@ -80,7 +82,8 @@ Keep the explanation informative but accessible to non-technical users.`;
     return response.content[0].type === 'text' ? response.content[0].text : 'Unable to generate explanation.';
   } catch (error) {
     console.error('Error generating AI explanation:', error);
-    throw new Error('Failed to generate AI explanation');
+    // Fallback to local explanation system
+    return generateLocalExplanation(analysisResult);
   }
 }
 
@@ -89,6 +92,7 @@ export async function generateInteractiveResponse(
   analysisResult: AnalysisResult,
   conversationHistory: Array<{role: 'user' | 'assistant', content: string}>
 ): Promise<string> {
+  // Try external AI service first, fallback to local service
   try {
     const systemPrompt = `You are an expert digital forensics analyst providing interactive support for image forgery detection. You have access to specific analysis results and should answer questions about digital image authentication, forgery detection techniques, and the interpretation of forensic results.
 
@@ -126,6 +130,7 @@ Analysis Context:
     return response.content[0].type === 'text' ? response.content[0].text : 'Unable to generate response.';
   } catch (error) {
     console.error('Error generating interactive response:', error);
-    throw new Error('Failed to generate interactive response');
+    // Fallback to local interactive system
+    return generateInteractiveAnswer(question, analysisResult, conversationHistory);
   }
 }
