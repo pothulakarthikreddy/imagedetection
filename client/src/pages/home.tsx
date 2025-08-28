@@ -7,6 +7,7 @@ import AnalysisHistory from "@/components/AnalysisHistory";
 import AdvancedSettings from "@/components/AdvancedSettings";
 import LoadingOverlay from "@/components/LoadingOverlay";
 import AIExplanation from "@/components/AIExplanation";
+import InteractiveVisualization from "@/components/InteractiveVisualization";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
@@ -131,6 +132,14 @@ export default function Home() {
 
         {/* Results */}
         {result && <ResultCard result={result} />}
+
+        {/* Interactive Visualization */}
+        {result && (
+          <InteractiveVisualization 
+            result={result} 
+            imageNames={[imageA?.name, imageB?.name].filter(Boolean) as string[]}
+          />
+        )}
 
         {/* AI Explanation */}
         {result && (

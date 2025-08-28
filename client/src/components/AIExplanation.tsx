@@ -152,7 +152,10 @@ export default function AIExplanation({ result, imageNames = [] }: AIExplanation
     "How reliable are these results?",
     "What should I look for when examining the images myself?",
     "Could these results be false positives?",
-    "What are the most common types of image manipulation?"
+    "What are the most common types of image manipulation?",
+    "How can I improve the accuracy of future analyses?",
+    "What do the confidence levels mean?",
+    "Are there any limitations I should be aware of?"
   ];
 
   const clearConversation = () => {

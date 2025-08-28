@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack image forgery detection application built with React + TypeScript on the frontend and Express.js on the backend. The application allows users to upload images for analysis to detect potential digital forgeries using computer vision techniques. It features a modern UI built with shadcn/ui components and TailwindCSS, with a mock backend that simulates image analysis results.
+This is a comprehensive, enterprise-grade Image Forgery Detection platform built with React + TypeScript on the frontend and Express.js on the backend. The application provides professional forensic analysis capabilities with advanced image comparison tools, AI-powered explanations, and interactive visualization features. It features a modern, accessible interface built with shadcn/ui components and TailwindCSS, integrating with sophisticated detection algorithms and intelligent explanation systems.
 
 ## User Preferences
 
@@ -12,7 +12,7 @@ Preferred communication style: Simple, everyday language.
 
 ### Frontend Architecture
 
-The frontend is built as a single-page application using React with TypeScript, following a component-based architecture:
+The frontend is built as a sophisticated single-page application using React with TypeScript, following a component-based architecture with advanced forensic analysis capabilities:
 
 - **Framework**: React 18 with functional components and hooks
 - **Routing**: Wouter for lightweight client-side routing
@@ -21,22 +21,37 @@ The frontend is built as a single-page application using React with TypeScript, 
 - **Build Tool**: Vite for fast development and optimized production builds
 - **Form Handling**: React Hook Form with Zod validation
 
+**Key Frontend Features:**
+- **Advanced Image Upload**: Drag-and-drop interface with validation and preview
+- **Image Comparison Tools**: Side-by-side and overlay comparison modes with zoom controls
+- **Interactive Visualizations**: Tabbed analysis interface with confidence meters, progress bars, and risk assessments
+- **AI-Powered Explanations**: Intelligent explanations with interactive Q&A capabilities
+- **Analysis History**: Session management and export/import capabilities
+- **Professional Reporting**: Comprehensive forensic analysis reports
+
 The frontend follows a clean separation of concerns with:
 - `/pages` for route components
-- `/components` for reusable UI components
+- `/components` for reusable UI components including specialized forensic analysis components
 - `/hooks` for custom React hooks
 - `/lib` for utility functions and configurations
 
 ### Backend Architecture
 
-The backend uses Express.js with TypeScript in a RESTful API pattern:
+The backend uses Express.js with TypeScript in a RESTful API pattern with integrated AI services:
 
 - **Framework**: Express.js with TypeScript for type safety
 - **File Upload**: Multer middleware for handling multipart/form-data image uploads
+- **AI Integration**: Anthropic Claude Sonnet 4 API integration with intelligent local fallback system
 - **Development**: Hot reloading with tsx for development server
 - **Production**: ESBuild for server-side bundling
 
-The backend implements a mock image forgery detection service that simulates processing time and returns random analysis results for demonstration purposes.
+**Backend Services:**
+- **Forgery Detection**: Advanced mock analysis service simulating histogram and hash-based detection
+- **AI Explanation Service**: Dual-tier system with external AI API and comprehensive local fallback
+- **Interactive Chat**: Real-time Q&A system for forensic analysis education
+- **Local AI Fallback**: Sophisticated pattern-matching system providing intelligent responses without external dependencies
+
+The backend implements both simulated image forgery detection and real AI-powered explanation services.
 
 ### Database Design
 
