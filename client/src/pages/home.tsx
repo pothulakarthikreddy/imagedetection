@@ -2,6 +2,7 @@ import { useState } from "react";
 import UploadArea from "@/components/UploadArea";
 import ResultCard from "@/components/ResultCard";
 import SamplesGrid from "@/components/SamplesGrid";
+import ImageComparison from "@/components/ImageComparison";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
@@ -101,6 +102,9 @@ export default function Home() {
           isLoading={detectForgery.isPending}
           disabled={!imageA && !imageB}
         />
+
+        {/* Image Comparison */}
+        {(imageA || imageB) && <ImageComparison imageA={imageA} imageB={imageB} />}
 
         {/* Results */}
         {result && <ResultCard result={result} />}
