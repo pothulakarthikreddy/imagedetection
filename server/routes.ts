@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import multer from "multer";
+import { generateForgeryExplanation, generateInteractiveResponse } from "./ai-service";
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
@@ -51,6 +52,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Detection error:", error);
       res.status(500).json({ 
         error: "Failed to process images" 
+      });
+    }
+  });
+
+  // AI explanation endpoint
+  app.post("/api/ai-explanation", async (req, res) => {
+    try {
+      const { analysisResult, userQuestion } = req.body;
+      
+      if (!analysisResult) {
+        return res.status(400).json({ 
+          error: "Analysis result is required" 
+        });
+      }
+
+      const explanation = await generateForgeryExplanation(analysisResult, userQuestion);
+      
+      res.json({ explanation });
+    } catch (error) {
+      console.error("AI explanation error:", error);
+      res.status(500).json({ 
+        error: "Failed to generate AI explanation" 
+      });
+    }
+  });
+
+  // AI chat endpoint
+  app.post("/api/ai-chat", async (req, res) => {
+    try {
+      const { question, analysisResult, conversationHistory } = req.body;
+      
+      if (!question || !analysisResult) {
+        return res.status(400).json({ 
+          error: "Question and analysis result are required" 
+        });
+      }
+
+      const response = await generateInteractiveResponse(
+        question, 
+        analysisResult, 
+        conversationHistory || []
+      );
+      
+      res.json({ response });
+    } catch (error) {
+      console.error("AI chat error:", error);
+      res.status(500).json({ 
+        error: "Failed to generate AI response" 
       });
     }
   });

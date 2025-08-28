@@ -6,6 +6,7 @@ import ImageComparison from "@/components/ImageComparison";
 import AnalysisHistory from "@/components/AnalysisHistory";
 import AdvancedSettings from "@/components/AdvancedSettings";
 import LoadingOverlay from "@/components/LoadingOverlay";
+import AIExplanation from "@/components/AIExplanation";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
@@ -130,6 +131,14 @@ export default function Home() {
 
         {/* Results */}
         {result && <ResultCard result={result} />}
+
+        {/* AI Explanation */}
+        {result && (
+          <AIExplanation 
+            result={result} 
+            imageNames={[imageA?.name, imageB?.name].filter(Boolean) as string[]}
+          />
+        )}
 
         {/* Advanced Settings */}
         <AdvancedSettings onSettingsChange={setAnalysisSettings} />
