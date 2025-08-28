@@ -149,4 +149,57 @@
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
   }
+
+  /* Smooth scroll behavior */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Focus indicators for accessibility */
+  .focus\:outline-custom:focus {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+
+  /* High contrast mode support */
+  @media (prefers-contrast: high) {
+    .upload-zone {
+      border-width: 3px;
+    }
+    
+    .gradient-bg {
+      background: hsl(var(--primary)) !important;
+    }
+  }
+
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    .fade-in {
+      animation: none;
+    }
+    
+    .upload-zone:hover {
+      transform: none;
+    }
+    
+    .sample-card:hover {
+      transform: none;
+    }
+    
+    * {
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Print styles */
+  @media print {
+    .gradient-bg {
+      background: white !important;
+      color: black !important;
+    }
+    
+    .no-print {
+      display: none !important;
+    }
+  }
 }

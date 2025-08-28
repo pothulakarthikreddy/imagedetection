@@ -5,6 +5,7 @@ import SamplesGrid from "@/components/SamplesGrid";
 import ImageComparison from "@/components/ImageComparison";
 import AnalysisHistory from "@/components/AnalysisHistory";
 import AdvancedSettings from "@/components/AdvancedSettings";
+import LoadingOverlay from "@/components/LoadingOverlay";
 import { useMutation } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 
@@ -100,6 +101,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background font-sans">
+      <LoadingOverlay isVisible={detectForgery.isPending} />
+      
       {/* Header */}
       <header className="gradient-bg shadow-lg">
         <div className="container mx-auto px-4 py-6">
