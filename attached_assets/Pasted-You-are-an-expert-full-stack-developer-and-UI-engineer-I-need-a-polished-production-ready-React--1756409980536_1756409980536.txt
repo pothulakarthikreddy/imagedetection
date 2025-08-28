@@ -1,0 +1,42 @@
+You are an expert full-stack developer and UI engineer. I need a polished, production-ready React + TailwindCSS frontend for an existing Django backend that exposes a POST endpoint at `/detect-forgery`. The backend expects a multipart/form-data upload with two fields: `image1` and `image2` (or a single field if comparing one uploaded image with sample). The UI must be modern, responsive, accessible, and ready to run on Replit.
+
+Requirements / Behavior:
+1. Use React (functional components + hooks) and TailwindCSS for styling.
+2. Provide a top navigation bar with the project title: **Image Forgery Detection** and a subtle gradient background.
+3. Add a centered upload area that supports:
+   - Drag-and-drop upload for two images (image A and image B) or selecting files via file inputs.
+   - Show previews of selected images with remove/replace controls.
+4. Prominent "Detect Forgery" button (blue primary), disabled until at least one required image is selected.
+5. Send a POST request to `/detect-forgery` when user clicks the button. Show a loading spinner while waiting.
+6. Display detection results in a modern card with:
+   - A status badge (green "Original" or red "Forgery Detected").
+   - Histogram Similarity and Hash Comparison fields with values returned by the API.
+   - Optional heatmap/thumbnail if API returns one (render if included).
+7. Add a responsive sample-images gallery below the main area with hover scale and soft shadows.
+8. Use rounded corners, padding, subtle shadows, and small animations (fade-in and hover scale). Make sure everything is mobile-friendly.
+9. Use Tailwind default color tokens where possible: blue, green, red, gray.
+10. Output should be accessible (aria labels, keyboard focus states).
+11. Provide all necessary files and Tailwind setup for a Vite + React or Create React App project that will run on Replit:
+    - `src/App.jsx`
+    - `src/main.jsx` (if using Vite) or `src/index.js` (if CRA)
+    - `src/components/*` as needed (UploadArea.jsx, ResultCard.jsx, SamplesGrid.jsx)
+    - `index.html` (or public/index.html)
+    - `tailwind.config.js`, `postcss.config.js`, `src/index.css` with Tailwind imports
+    - `package.json` scripts for `dev`/`start` and `build`
+12. For the API call, assume backend is on same origin (no CORS specifics). Use `fetch('/detect-forgery', { method: 'POST', body: formData })`.
+13. Return the files in a structured format only (do not add extra commentary). For each file include the path and full contents inside triple backticks. Example:
+    ```
+    /src/App.jsx
+    ```jsx
+    // code...
+    ```
+14. Keep the code clean and well-commented. Use concise variable and function names. Keep components modular.
+15. Provide small inline CSS (via Tailwind classes only) — do not add extra CSS frameworks.
+16. Include short instructions at the end showing how to install dependencies and run on Replit (commands to run in the shell).
+
+Deliverable:
+- A complete set of files that can be pasted into Replit and will run out of the box (after `npm install`).
+- All React components and Tailwind config required.
+- The UI should implement exactly the interactions described above.
+
+Start now and output only the file list with file contents (no extra explanation).
